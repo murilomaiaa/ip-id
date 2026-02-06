@@ -7,11 +7,12 @@ export function start(port = 3000) {
     server = http.createServer((req: IncomingMessage, res: ServerResponse) => {
       const parsedUrl = parse(req.url || '', true);
 
+      console.log('Received request:', req.method, parsedUrl.pathname);
+      console.log(parsedUrl.query)
       if (req.method === 'GET' && parsedUrl.pathname === '/ip/location') {
         res.statusCode = 404;
         res.setHeader('Content-Type', 'application/json');
-        res.end(JSON.stringify({ error: 'Not Found' }));
-        return;
+        return res.end(JSON.stringify({ error: 'Not Found' }));
       }
 
       // Default 404 response

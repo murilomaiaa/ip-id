@@ -1,6 +1,6 @@
-import assert from 'assert';
+import assert from 'node:assert';
 import { describe, it } from 'node:test';
-import { ipToID } from '../ip-calculator.ts';
+import { ipToID } from '../src/ip-calculator.ts';
 
 describe('ipToID', () => {
   it('should return a number', () => {

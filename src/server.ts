@@ -1,38 +1,66 @@
 import http, { IncomingMessage, ServerResponse } from 'http';
 import { parse } from 'url';
 import { GetGeographicLocationByIpService } from './get-geographic-location-by-ip.service.ts';
+import { createReadStream } from 'fs';
+import { join } from 'path';
+import { InMemoryIpIdRepository } from './in-memory-ip-id-repository.ts';
 
 let server: http.Server | null = null;
-export function start(port = 3000) {
+const ipIdRepository = InMemoryIpIdRepository.getInstance()
+
+const loadData = async () => {
+  const filePath = join(process.cwd(), 'data.CSV');
+  const readStream = createReadStream(filePath, { encoding: 'utf-8' });
+  console.time('readStream created')
+  await new Promise(resolve => {
+    readStream.on('data', async (c) => {
+      const chunk = typeof c === 'string' ? c : c.toString();
+      const lines = chunk.split('\n');
+      for (const line of lines) {
+        if (!line) continue;
+        const [lowerIpString, upperIpString, countryCodeQuote, countryNameQuote, cityQuote] = line.split(',');
+        const lowerIp = Number(lowerIpString?.replaceAll(`"`, ""));
+        const upperIp = Number(upperIpString?.replaceAll(`"`, ""));
+        const countryCode = countryCodeQuote?.replaceAll(`"`, "");
+        const countryName = countryNameQuote?.replaceAll(`"`, "");
+        const city = cityQuote?.replaceAll(`"`, "");
+
+        await ipIdRepository.create({
+          city, countryCode, countryName, lowerIp, upperIp
+        })
+      }
+    });
+    readStream.on('end', () => {
+      console.log('end of file reached')
+      return resolve(null);
+    })
+  })
+  console.timeEnd('readStream created')
+}
+
+export async function start(port = 3000) {
+  await loadData();
   if (!server) {
     server = http.createServer(async (req: IncomingMessage, res: ServerResponse) => {
+      res.setHeader('Content-Type', 'application/json');
       const parsedUrl = parse(req.url || '', true);
 
-      console.log('Received request:', req.method, parsedUrl.pathname);
-      console.log(parsedUrl.query)
+      // console.log('Received request:', req.method, parsedUrl.pathname);
+      // console.log(parsedUrl.query)
       if (req.method === 'GET' && parsedUrl.pathname === '/ip/location') {
         res.setHeader('Content-Type', 'application/json');
-        const service = new GetGeographicLocationByIpService();
+
+        const service = new GetGeographicLocationByIpService(ipIdRepository);
         const data = await service.execute({ ip: parsedUrl.query.ip as string });
         console.log(data)
 
-        const invalid = [
-          '256.256.256.256', // Fora do intervalo válido
-          '300.300.300.300', // Fora do intervalo válido
-        ]
-
-        const ip = parsedUrl.query.ip as string;
-        if (invalid.includes(ip)) {
+        if (data.isLeft()) {
           res.statusCode = 400;
-          return res.end(JSON.stringify({ error: 'Invalid IP address' }));
+          // return res.end(JSON.stringify({ error: 'Invalid IP address' }));
+        } else {
+          res.statusCode = 200;
         }
-        res.statusCode = 200;
-        res.setHeader('Content-Type', 'application/json');
-        return res.end(JSON.stringify({
-          "country": "Country Name",
-          "countryCode": "Country Code",
-          "city": "City"
-        }));
+        return res.end(JSON.stringify(data.value));
       }
 
       // Default 404 response

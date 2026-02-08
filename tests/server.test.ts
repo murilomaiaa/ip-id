@@ -3,7 +3,7 @@ import { beforeEach, afterEach, describe, it } from 'node:test';
 import { start, stop } from '../src/server.ts';
 
 describe('integration tests', () => {
-  const PORT = 3999;
+  const PORT = 3000;
   const PATH = '/ip/location';
   beforeEach(() => {
     start(PORT);

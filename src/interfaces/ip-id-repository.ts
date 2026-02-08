@@ -9,6 +9,6 @@ export type IpIdRange = {
 }
 
 export interface IpIdRepository {
-  create(data: IpIdRange): Promise<Either<never, void>>
-  getRangeByIpId(ipId: number): Promise<Either<never,IpIdRange | null>>
+  create(data: IpIdRange): Either<never, void>
+  getRangeByIpId(ipId: number): Either<never,IpIdRange | null>
 }

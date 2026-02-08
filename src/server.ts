@@ -13,7 +13,7 @@ const loadData = async () => {
   const readStream = createReadStream(filePath, { encoding: 'utf-8' });
   console.time('readStream created')
   await new Promise(resolve => {
-    readStream.on('data', async (c) => {
+    readStream.on('data', (c) => {
       const chunk = typeof c === 'string' ? c : c.toString();
       const lines = chunk.split('\n');
       for (const line of lines) {
@@ -25,7 +25,7 @@ const loadData = async () => {
         const countryName = countryNameQuote?.replaceAll(`"`, "");
         const city = cityQuote?.replaceAll(`"`, "");
 
-        await ipIdRepository.create({
+        ipIdRepository.create({
           city, countryCode, countryName, lowerIp, upperIp
         })
       }
@@ -35,6 +35,8 @@ const loadData = async () => {
       return resolve(null);
     })
   })
+
+  ipIdRepository.sortData()
   console.timeEnd('readStream created')
 }
 

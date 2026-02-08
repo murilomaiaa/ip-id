@@ -36,7 +36,7 @@ export default function () {
       'status is 200': (r) => r.status === 200,
     });
     check(res, {
-      'response time for 200 status': (r) => r.timings.duration < 200,
+      'response time for 200 status': (r) => r.timings.duration < 100,
     });
   });
 

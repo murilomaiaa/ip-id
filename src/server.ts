@@ -9,7 +9,7 @@ let server: http.Server | null = null;
 const ipIdRepository = InMemoryIpIdRepository.getInstance()
 
 const loadData = async () => {
-  const filePath = join(process.cwd(), 'data.CSV');
+  const filePath = join(process.cwd(), 'IP2LOCATION-LITE-DB11.CSV');
   const readStream = createReadStream(filePath, { encoding: 'utf-8' });
   console.time('readStream created')
   await new Promise(resolve => {
@@ -47,14 +47,11 @@ export async function start(port = 3000) {
       res.setHeader('Content-Type', 'application/json');
       const parsedUrl = parse(req.url || '', true);
 
-      // console.log('Received request:', req.method, parsedUrl.pathname);
-      // console.log(parsedUrl.query)
       if (req.method === 'GET' && parsedUrl.pathname === '/ip/location') {
         res.setHeader('Content-Type', 'application/json');
 
         const service = new GetGeographicLocationByIpService(ipIdRepository);
         const data = service.execute({ ip: parsedUrl.query.ip as string });
-        console.log(data)
 
         if (data.isLeft()) {
           res.statusCode = 404;

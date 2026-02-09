@@ -24,6 +24,7 @@ export class GetGeographicLocationByIpService {
     InvalidIpAddressError | IpNotFoundError,
     ExecuteResponse
   > {
+    try {
     const isValidIp = validateIp(ip);
     if (!isValidIp) {
       return left(new InvalidIpAddressError(ip));
@@ -41,5 +42,9 @@ export class GetGeographicLocationByIpService {
     }
 
     return left(new IpNotFoundError(ip));
+    } catch (error) {
+      // In production it would be a left(ServerError) handled as 500
+      return left(new IpNotFoundError(ip));
+    }
   }
 }

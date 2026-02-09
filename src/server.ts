@@ -43,7 +43,7 @@ const loadData = async () => {
 export async function start(port = 3000) {
   await loadData();
   if (!server) {
-    server = http.createServer(async (req: IncomingMessage, res: ServerResponse) => {
+    server = http.createServer((req: IncomingMessage, res: ServerResponse) => {
       res.setHeader('Content-Type', 'application/json');
       const parsedUrl = parse(req.url || '', true);
 
@@ -53,12 +53,11 @@ export async function start(port = 3000) {
         res.setHeader('Content-Type', 'application/json');
 
         const service = new GetGeographicLocationByIpService(ipIdRepository);
-        const data = await service.execute({ ip: parsedUrl.query.ip as string });
+        const data = service.execute({ ip: parsedUrl.query.ip as string });
         console.log(data)
 
         if (data.isLeft()) {
-          res.statusCode = 400;
-          // return res.end(JSON.stringify({ error: 'Invalid IP address' }));
+          res.statusCode = 404;
         } else {
           res.statusCode = 200;
         }

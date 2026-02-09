@@ -11,26 +11,26 @@ describe('GetGeographicLocationByIpService', () => {
   let ipIdRepository: IpIdRepository
   beforeEach(() => {
     ipIdRepository = {
-      create: async (data) => right(undefined),
-      getRangeByIpId: async (ipId) => right(null),
+      create: (_data) => right(undefined),
+      getRangeByIpId: (_ipId) => right(null),
     }
 
     systemUnderTest = new GetGeographicLocationByIpService(ipIdRepository);
   });
 
-  it('should return error when ip is invalid', async () => {
-    const result = await systemUnderTest.execute({ ip: 'invalid-ip' });
+  it('should return error when ip is invalid', () => {
+    const result = systemUnderTest.execute({ ip: 'invalid-ip' });
     assert.ok(result.isLeft(), 'it should be a Left');
     assert.ok(result.value instanceof InvalidIpAddressError, 'it should be an InvalidIpAddressError');
   });
 
-  it('should return ip not found error when ip is not found', async () => {
-    const result = await systemUnderTest.execute({ ip: '255.255.255.255' });
+  it('should return ip not found error when ip is not found', () => {
+    const result = systemUnderTest.execute({ ip: '255.255.255.255' });
     assert.ok(result.isLeft(), 'it should be a Left');
     assert.ok(result.value instanceof IpNotFoundError, 'it should be an IpNotFoundError');
   })
 
-  it('should return location data when ip is found', async () => {
+  it('should return location data when ip is found', () => {
     const dbResult = {
       lowerIp: 1,
       upperIp: 999999,
@@ -38,9 +38,9 @@ describe('GetGeographicLocationByIpService', () => {
       countryName: "Brazil",
       city: "São Paulo",
     }
-    mock.method(ipIdRepository, 'getRangeByIpId', async () => right(dbResult));
+    mock.method(ipIdRepository, 'getRangeByIpId', () => right(dbResult));
 
-    const result = await systemUnderTest.execute({ ip: '1.0.0.1' });
+    const result = systemUnderTest.execute({ ip: '1.0.0.1' });
 
     assert.ok(result.isRight(), 'it should be a Right');
     assert.deepEqual(

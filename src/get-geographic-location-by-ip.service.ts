@@ -1,4 +1,3 @@
-import { createReadStream } from "node:fs";
 import { Either, left, right } from "./either.ts";
 import { InvalidIpAddressError } from "./errors/invalid-ip-address.error.ts";
 import { IpNotFoundError } from "./errors/ip-not-found.error.ts";
@@ -21,9 +20,9 @@ export class GetGeographicLocationByIpService {
     private readonly ipIdRepository: IpIdRepository,
   ) { }
 
-  async execute({ ip }: ExecuteDto): Promise<Either<
+  execute({ ip }: ExecuteDto): Either<
     InvalidIpAddressError | IpNotFoundError,
-    ExecuteResponse>
+    ExecuteResponse
   > {
     const isValidIp = validateIp(ip);
     if (!isValidIp) {
@@ -31,7 +30,7 @@ export class GetGeographicLocationByIpService {
     }
 
     const ipId = ipToID(ip)
-    const ipIdResult = await this.ipIdRepository.getRangeByIpId(ipId);
+    const ipIdResult = this.ipIdRepository.getRangeByIpId(ipId);
     if (ipIdResult.isRight() && ipIdResult.value) {
       const value = ipIdResult.value;
       return right({
